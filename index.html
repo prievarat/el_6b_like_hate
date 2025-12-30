@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Opinions - Full Task</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #F4A329;
+            --secondary: #2BB6B4;
+            --bg: #FFF7F2;
+            --text-dark: #1F2937;
+        }
+        body {
+            font-family: 'Nunito', sans-serif;
+            background-color: var(--bg);
+            color: var(--text-dark);
+            min-height: 100vh;
+        }
+        .drop-zone {
+            min-height: 160px;
+            transition: all 0.2s ease;
+            border: 3px dashed #CBD5E1;
+            border-radius: 20px;
+        }
+        .drop-zone.drag-over {
+            border-color: var(--primary);
+            background-color: rgba(244, 163, 41, 0.1);
+        }
+        .draggable-item {
+            cursor: grab;
+            display: inline-block;
+            margin: 4px;
+            padding: 8px 16px;
+            background: white;
+            border: 2px solid #E5E7EB;
+            border-radius: 999px;
+            font-weight: 700;
+            font-size: 0.875rem;
+            color: var(--text-dark);
+            transition: transform 0.1s;
+        }
+        .draggable-item:active { cursor: grabbing; transform: scale(0.95); }
+
+        .category-love { background-color: #FEF3C7; border-color: #F59E0B; }
+        .category-like { background-color: #ECFDF5; border-color: #10B981; }
+        .category-neutral { background-color: #F3F4F6; border-color: #9CA3AF; }
+        .category-dislike { background-color: #FFF1F2; border-color: #FB7185; }
+        .category-hate { background-color: #FEF2F2; border-color: #EF4444; }
+
+        .progress-container {
+            width: 100%;
+            height: 12px;
+            background-color: #E5E7EB;
+            border-radius: 999px;
+            overflow: hidden;
+            margin-top: 10px;
+            border: 2px solid #D1D5DB;
+        }
+        #progress-bar {
+            width: 0%;
+            height: 100%;
+            background-color: var(--secondary);
+            transition: width 0.4s ease-out;
+        }
+
+        .custom-select {
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%231F2937' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
+            background-repeat: no-repeat;
+            background-position: right 0.75rem center;
+            background-size: 1rem;
+            color: #1F2937;
+            font-weight: 800;
+            background-color: white;
+            border: 2px solid #D1D5DB;
+        }
+        #part2 { display: none; }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+
+    <div class="max-w-6xl mx-auto">
+        <header class="text-center mb-6">
+            <h1 class="text-4xl font-black mb-2">My Feelings & Opinions</h1>
+            <div id="counter-pill" class="inline-block bg-white px-4 py-1 rounded-full border-2 border-primary text-primary font-bold mb-2">
+                Items sorted: <span id="count">0</span> / 30
+            </div>
+            <div class="max-w-md mx-auto">
+                <div class="progress-container">
+                    <div id="progress-bar"></div>
+                </div>
+            </div>
+        </header>
+
+        <div id="part1">
+            <div class="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-5 gap-4 mb-8">
+                <div id="love" class="drop-zone category-love border-2 p-4 flex flex-col items-center" ondrop="drop(event)" ondragover="allowDrop(event)" ondragleave="dragLeave(event)">
+                    <i data-lucide="heart" class="text-amber-700 mb-1"></i>
+                    <span class="font-bold text-amber-900 uppercase text-xs">Love</span>
+                    <div class="item-container w-full mt-3 space-y-2"></div>
+                </div>
+                <div id="like" class="drop-zone category-like border-2 p-4 flex flex-col items-center" ondrop="drop(event)" ondragover="allowDrop(event)" ondragleave="dragLeave(event)">
+                    <i data-lucide="thumbs-up" class="text-emerald-700 mb-1"></i>
+                    <span class="font-bold text-emerald-900 uppercase text-xs">Like</span>
+                    <div class="item-container w-full mt-3 space-y-2"></div>
+                </div>
+                <div id="neutral" class="drop-zone category-neutral border-2 p-4 flex flex-col items-center" ondrop="drop(event)" ondragover="allowDrop(event)" ondragleave="dragLeave(event)">
+                    <i data-lucide="minus" class="text-gray-700 mb-1"></i>
+                    <span class="font-bold text-gray-900 uppercase text-xs">Don't Mind</span>
+                    <div class="item-container w-full mt-3 space-y-2"></div>
+                </div>
+                <div id="dislike" class="drop-zone category-dislike border-2 p-4 flex flex-col items-center" ondrop="drop(event)" ondragover="allowDrop(event)" ondragleave="dragLeave(event)">
+                    <i data-lucide="thumbs-down" class="text-rose-700 mb-1"></i>
+                    <span class="font-bold text-rose-900 uppercase text-xs">Don't Like</span>
+                    <div class="item-container w-full mt-3 space-y-2"></div>
+                </div>
+                <div id="hate" class="drop-zone category-hate border-2 p-4 flex flex-col items-center" ondrop="drop(event)" ondragover="allowDrop(event)" ondragleave="dragLeave(event)">
+                    <i data-lucide="frown" class="text-red-700 mb-1"></i>
+                    <span class="font-bold text-red-900 uppercase text-xs">Hate</span>
+                    <div class="item-container w-full mt-3 space-y-2"></div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-3xl p-6 shadow-md border border-gray-200 mb-10">
+                <div id="bank" class="flex flex-wrap gap-1 justify-center min-h-[100px]" ondrop="drop(event)" ondragover="allowDrop(event)"></div>
+            </div>
+
+            <div class="text-center">
+                <button onclick="goToPart2()" class="bg-[#2BB6B4] hover:bg-[#0F766E] text-white font-black text-xl py-5 px-16 rounded-full shadow-xl transition-all border-4 border-[#0F766E]">
+                    NEXT: CREATE SENTENCES →
+                </button>
+            </div>
+        </div>
+
+        <div id="part2">
+            <div class="bg-white rounded-3xl p-6 md:p-10 shadow-2xl border border-gray-200 max-w-4xl mx-auto mb-10">
+                <h2 class="text-3xl font-black mb-8 text-center">My English Sentences</h2>
+                <div id="sentence-list" class="space-y-8"></div>
+            </div>
+
+            <div class="flex flex-col items-center gap-6">
+                <button onclick="downloadResults()" class="bg-[#F4A329] hover:bg-[#B45309] text-white font-black text-xl py-5 px-16 rounded-full shadow-xl flex items-center gap-3 border-4 border-[#B45309]">
+                    <i data-lucide="download" class="w-6 h-6"></i> DOWNLOAD AS .TXT
+                </button>
+                <button onclick="location.reload()" class="text-gray-500 font-bold underline">Start again</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const database = [
+            { id: 1, text: "reading long books", pos: "I love getting lost in a different world.", neu: "I only do it if I have to for school.", neg: "They take way too much time to finish." },
+            { id: 2, text: "studying for English tests", pos: "I want to speak fluently one day.", neu: "It's just a normal part of being a student.", neg: "There are too many irregular verbs." },
+            { id: 3, text: "watching football on TV", pos: "The atmosphere and the goals are amazing.", neu: "I only watch the really big games.", neg: "22 people running after a ball is boring." },
+            { id: 4, text: "playing video games all night", pos: "It's the best way to hang out with friends.", neu: "I do it sometimes, but I get tired easily.", neg: "It makes my eyes hurt the next morning." },
+            { id: 5, text: "cooking dinner for friends", pos: "I enjoy seeing people eat my food.", neu: "I can cook simple things like pasta.", neg: "The kitchen always becomes a huge mess." },
+            { id: 6, text: "dancing in public", pos: "I don't care what people think, it's fun!", neu: "I only do it if everyone else is doing it.", neg: "I am very shy and I have no rhythm." },
+            { id: 7, text: "waking up early on Saturdays", pos: "I like to have a long, productive day.", neu: "I do it for sports, but I'd rather sleep.", neg: "The weekend is for sleeping in late." },
+            { id: 8, text: "doing homework on the bus", pos: "It gives me more free time later.", neu: "I only do it if I forgot it earlier.", neg: "It's impossible to write on a moving bus." },
+            { id: 9, text: "listening to K-pop", pos: "The music and the dancing are top-tier.", neu: "It's catchy, but I don't know the lyrics.", neg: "I prefer music with more loud guitars." },
+            { id: 10, text: "traveling by plane", pos: "I love looking at the clouds from above.", neu: "It's fast, but airports are very stressful.", neg: "I am a bit scared of heights." },
+            { id: 11, text: "cleaning my bedroom", pos: "I feel much better in a tidy space.", neu: "I do it once a week because I have to.", neg: "I can never find anything once it's clean." },
+            { id: 12, text: "singing in the shower", pos: "I sound like a superstar in there!", neu: "I just hum some tunes while washing.", neg: "I'm too focused on not getting soap in my eyes." },
+            { id: 13, text: "shopping for new shoes", pos: "I love finding the perfect new pair.", neu: "It's okay, but stores are too crowded.", neg: "I hate trying on twenty different sizes." },
+            { id: 14, text: "swimming in cold water", pos: "It makes me feel alive and awake.", neu: "I'll do it on a very hot summer day.", neg: "It's freezing and I hate shivering." },
+            { id: 15, text: "learning new words", pos: "It's like unlocking new levels in a game.", neu: "It's useful, but hard to remember them.", neg: "I prefer using the words I already know." },
+            { id: 16, text: "eating green vegetables", pos: "They are super healthy and I like the crunch.", neu: "They are fine if they are cooked well.", neg: "They honestly taste like grass to me." },
+            { id: 17, text: "going to the dentist", pos: "I like having clean and white teeth.", neu: "It's a necessary evil once a year.", neg: "The sound of the drill is terrifying." },
+            { id: 18, text: "watching horror movies", pos: "I love the adrenaline and the scares.", neu: "I watch them, but only with the lights on.", neg: "I won't be able to sleep for a week." },
+            { id: 19, text: "taking selfies", pos: "I like capturing good memories and outfits.", neu: "I take maybe one or two a month.", neg: "I always look awkward in photos." },
+            { id: 20, text: "playing chess", pos: "It is a great challenge for my brain.", neu: "I know the moves, but I'm not a pro.", neg: "It's too slow and quiet for me." },
+            { id: 21, text: "running in the park", pos: "The fresh air makes me feel great.", neu: "I only do it if my friends drag me along.", neg: "I get out of breath after two minutes." },
+            { id: 22, text: "Arsenal", pos: "They play the most exciting football.", neu: "They are a famous club with a big history.", neg: "They always break their fans' hearts." },
+            { id: 23, text: "Britain", pos: "I love the history, the tea, and the accent.", neu: "It's a nice place, but it rains too much.", neg: "Everything is too expensive there." },
+            { id: 24, text: "handball", pos: "It's fast, physical, and very exciting.", neu: "It's a good sport to play in PE class.", neg: "I don't really understand all the rules." },
+            { id: 25, text: "pineapple on pizza", pos: "The sweet and salty mix is a masterpiece.", neu: "I'll eat it if it's the only pizza left.", neg: "Fruit does not belong on a savory pizza." },
+            { id: 26, text: "spiders", pos: "They are fascinating and catch flies.", neu: "I don't mind them if they stay away.", neg: "They have too many legs and are creepy." },
+            { id: 27, text: "rainy Monday mornings", pos: "It's the perfect cozy vibe for coffee.", neu: "It doesn't matter since I'm stuck inside.", neg: "It makes getting out of bed 10x harder." },
+            { id: 28, text: "dark chocolate", pos: "It's sophisticated and not too sweet.", neu: "It's okay in small amounts.", neg: "It's too bitter and tastes like medicine." },
+            { id: 29, text: "fast food", pos: "It's delicious, cheap, and convenient.", neu: "It's fine once in a while as a treat.", neg: "It's unhealthy and makes me feel oily." },
+            { id: 30, text: "heavy metal music", pos: "I love the energy and the loud guitars.", neu: "It's okay for the gym, but not for relaxing.", neg: "It just sounds like screaming to me." }
+        ];
+
+        let selections = {};
+
+        function init() {
+            lucide.createIcons();
+            const bank = document.getElementById('bank');
+            database.forEach(item => {
+                const el = document.createElement('div');
+                el.className = 'draggable-item shadow-sm';
+                el.textContent = item.text;
+                el.draggable = true;
+                el.id = `item-${item.id}`;
+                el.addEventListener('dragstart', e => e.dataTransfer.setData('text/plain', e.target.id));
+                bank.appendChild(el);
+            });
+            updateProgress();
+        }
+
+        function allowDrop(e) { e.preventDefault(); e.target.closest('.drop-zone, #bank')?.classList.add('drag-over'); }
+        function dragLeave(e) { e.target.closest('.drop-zone, #bank')?.classList.remove('drag-over'); }
+
+        function drop(e) {
+            e.preventDefault();
+            const zone = e.target.closest('.drop-zone, #bank');
+            if(!zone) return;
+            zone.classList.remove('drag-over');
+            
+            const id = e.dataTransfer.getData('text/plain');
+            const el = document.getElementById(id);
+            if(!el) return;
+
+            const itemId = id.replace('item-', '');
+            
+            if(zone.id === 'bank') {
+                delete selections[itemId];
+                zone.appendChild(el);
+            } else {
+                selections[itemId] = zone.id;
+                (zone.querySelector('.item-container') || zone).appendChild(el);
+            }
+            updateProgress();
+        }
+
+        function updateProgress() {
+            const count = Object.keys(selections).length;
+            document.getElementById('count').textContent = count;
+            const percentage = (count / database.length) * 100;
+            document.getElementById('progress-bar').style.width = percentage + '%';
+        }
+
+        function goToPart2() {
+            // FIX: We loop through the whole database so ALL 30 items show up
+            document.getElementById('part1').style.display = 'none';
+            document.getElementById('part2').style.display = 'block';
+            
+            const list = document.getElementById('sentence-list');
+            list.innerHTML = "";
+
+            database.forEach(itemData => {
+                const id = itemData.id;
+                const currentBucket = selections[id] || 'neutral'; // Default to neutral if not sorted
+                
+                const div = document.createElement('div');
+                div.className = "flex flex-col gap-4 p-6 bg-orange-50/50 border-2 border-orange-100 rounded-2xl";
+                
+                // Set initial reason based on bucket
+                let initialReason = itemData.neu;
+                if(currentBucket === 'love' || currentBucket === 'like') initialReason = itemData.pos;
+                if(currentBucket === 'dislike' || currentBucket === 'hate') initialReason = itemData.neg;
+
+                div.innerHTML = `
+                    <div class="flex flex-wrap items-center gap-3 text-lg">
+                        <select id="verb-${id}" class="custom-select px-4 py-2 rounded-xl">
+                            <option value="I love" ${currentBucket==='love'?'selected':''}>I love</option>
+                            <option value="I like" ${currentBucket==='like'?'selected':''}>I like</option>
+                            <option value="I don't mind" ${currentBucket==='neutral'?'selected':''}>I don't mind</option>
+                            <option value="I don't like" ${currentBucket==='dislike'?'selected':''}>I don't like</option>
+                            <option value="I hate" ${currentBucket==='hate'?'selected':''}>I hate</option>
+                        </select>
+                        <span class="font-black text-gray-900 underline decoration-4 decoration-secondary">${itemData.text}</span>
+                        <span class="font-bold text-gray-400">because...</span>
+                    </div>
+                    <select id="reason-${id}" class="custom-select w-full p-4 rounded-xl text-base">
+                        <option value="${itemData.pos}" ${initialReason === itemData.pos ? 'selected' : ''}>${itemData.pos}</option>
+                        <option value="${itemData.neu}" ${initialReason === itemData.neu ? 'selected' : ''}>${itemData.neu}</option>
+                        <option value="${itemData.neg}" ${initialReason === itemData.neg ? 'selected' : ''}>${itemData.neg}</option>
+                    </select>
+                `;
+                list.appendChild(div);
+            });
+            lucide.createIcons();
+            window.scrollTo(0,0);
+        }
+
+        function downloadResults() {
+            let txt = "MY OPINIONS - ENGLISH PRACTICE\n" + "=".repeat(30) + "\n\n";
+            // FIX: Use database.forEach to capture all 30 sentences in the file
+            database.forEach(item => {
+                const id = item.id;
+                const v = document.getElementById(`verb-${id}`).value;
+                const r = document.getElementById(`reason-${id}`).value;
+                txt += `${v} ${item.text} because ${r}\n\n`;
+            });
+            const blob = new Blob([txt], {type: 'text/plain'});
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = "my_sentences.txt";
+            a.click();
+        }
+
+        init();
+    </script>
+</body>
+</html>
